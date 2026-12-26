@@ -4,7 +4,7 @@ A client-side search interface over a supplied dataset of 600 fictional Indian c
 
 > Note: The supplied CSV contains fictional sample records. This application does not call MCA APIs or represent official live registry data.
 
-🚀 Live Demo:https://company-search-orpin.vercel.app/
+🚀 Live Demo: https://company-search-9uyn.vercel.app/
 
 ## Implemented features
 
