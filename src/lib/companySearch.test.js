@@ -375,12 +375,46 @@ describe('Company search relevance and edge cases', () => {
     }
   });
 
-  it('handles 2-char errors in long words without making short words noisy', () => {
+  it('handles 2-char errors in long words, fuzzy prefix typing, and legal-word noise guards', () => {
     const twoChar = searchCompanies(dataset.records, { query: 'Girnar Helthcre' }, suggestionIndex);
     expect(twoChar.results.some((r) => r.company.name === 'Girnar Healthcare Private Limited')).toBe(true);
 
-    expect(searchCompanies(dataset.records, { query: 'Everline Fdo' }, suggestionIndex).results).toHaveLength(0);
-    expect(searchCompanies(dataset.records, { query: 'Bluepeak Inr' }, suggestionIndex).results).toHaveLength(0);
+    // Fuzzy prefix matching while typing (3-5 chars: 1 edit, 6+ chars: up to 2 edits)
+    for (const query of ['men', 'ment', 'menth']) {
+      const outcome = searchCompanies(dataset.records, { query }, suggestionIndex);
+      expect(
+        outcome.results.some((r) => r.company.name.startsWith('Manthan ')),
+      ).toBe(true);
+    }
+
+    // 6+ char fuzzy prefix with 2 edits ("menzhn" vs "mantha" from "manthan")
+    const sixChar = searchCompanies(dataset.records, { query: 'menzha' }, suggestionIndex);
+    expect(sixChar.results.some((r) => r.company.name.startsWith('Manthan '))).toBe(true);
+
+    // Fuzzy prefix works on previous names too (1 edit on 5-char "evarl" vs "everl")
+    const oldFuzzyPrefix = searchCompanies(dataset.records, { query: 'evarl' }, suggestionIndex);
+    const prevMatch = oldFuzzyPrefix.results.find(
+      (r) => r.company.companyNumber === 'U91543WB1991PTC100411',
+    );
+    expect(prevMatch).toBeDefined();
+    expect(prevMatch.matchedPreviousName).toBe('Everline Foods Pvt Ltd');
+
+    // 5-char fuzzy prefix with 2 edits ("evrli" vs "everl") stays excluded
+    expect(
+      searchCompanies(dataset.records, { query: 'evrli' }, suggestionIndex).results.some(
+        (r) => r.company.companyNumber === 'U91543WB1991PTC100411',
+      ),
+    ).toBe(false);
+
+    // Exact match and exact prefix rank strictly above fuzzy prefix
+    const exactMatch = searchCompanies(dataset.records, { query: 'Manthan' }, suggestionIndex);
+    const exactPrefix = searchCompanies(dataset.records, { query: 'Manth' }, suggestionIndex);
+    const fuzzyPrefix = searchCompanies(dataset.records, { query: 'Menth' }, suggestionIndex);
+    expect(exactMatch.results[0].score).toBeGreaterThan(exactPrefix.results[0].score);
+    expect(exactPrefix.results[0].score).toBeGreaterThan(fuzzyPrefix.results[0].score);
+
+    // Tokens shorter than 3 chars and legal-suffix typos still do not fuzzy-match
+    expect(searchCompanies(dataset.records, { query: 'me' }, suggestionIndex).results.some((r) => r.company.name.startsWith('Manthan '))).toBe(false);
     expect(searchCompanies(dataset.records, { query: 'Manthan Logistics Pvv' }, suggestionIndex).results).toHaveLength(0);
   });
 

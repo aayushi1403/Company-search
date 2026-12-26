@@ -29,9 +29,21 @@ export const SCORE_TIERS = {
 
 const MIN_IDENTIFIER_PREFIX_LENGTH = 3;
 const MIN_IDENTIFIER_PARTIAL_LENGTH = 4;
+const MIN_FUZZY_PREFIX_LENGTH = 3;
 const GENERIC_LEGAL_TOKENS = new Set(['private', 'limited', 'pvt', 'ltd']);
 const SUGGESTION_MAX_EDIT_RATIO = 0.4;
 const SUGGESTION_MIN_TOKEN_LENGTH = 5;
+
+/**
+ * Maximum edit distance when comparing a partial query token against the
+ * same-length prefix of a longer company token (supports live typing typos
+ * like "ment" / "menth" -> "manthan").
+ */
+function getMaxPrefixEditDistance(length) {
+  if (length < MIN_FUZZY_PREFIX_LENGTH) return 0;
+  if (length <= 5) return 1;
+  return 2;
+}
 
 function isIdentifierCandidate(normalizedId) {
   if (normalizedId.length < MIN_IDENTIFIER_PREFIX_LENGTH) return false;
@@ -45,8 +57,8 @@ function isIdentifierCandidate(normalizedId) {
 
 /**
  * Matches each unique query token against a field's tokens using exact, prefix,
- * or conservative Damerau-Levenshtein matching. Never allows a legal suffix
- * word (like "private") to fuzzy-match an unrelated company word.
+ * full-token Damerau-Levenshtein, or same-length fuzzy prefix matching. Never
+ * allows a legal suffix word (like "private") to fuzzy-match an unrelated word.
  */
 function matchTokens(queryTokens, targetTokens) {
   if (queryTokens.length === 0 || targetTokens.length === 0) return null;
@@ -54,13 +66,16 @@ function matchTokens(queryTokens, targetTokens) {
   const uniqueQueryTokens = [...new Set(queryTokens)];
   let exactCount = 0;
   let prefixCount = 0;
+  let fuzzyPrefixCount = 0;
   let totalDistance = 0;
   let bonusOrder = 0;
   let prevMatchedIndex = -1;
 
   for (let qi = 0; qi < uniqueQueryTokens.length; qi += 1) {
     const qToken = uniqueQueryTokens[qi];
-    const maxDist = GENERIC_LEGAL_TOKENS.has(qToken) ? 0 : getMaxEditDistance(qToken.length);
+    const isLegalToken = GENERIC_LEGAL_TOKENS.has(qToken);
+    const maxDist = isLegalToken ? 0 : getMaxEditDistance(qToken.length);
+    const maxPrefixDist = isLegalToken ? 0 : getMaxPrefixEditDistance(qToken.length);
     let bestKind = null;
     let bestDist = Infinity;
     let bestIndex = -1;
@@ -75,11 +90,7 @@ function matchTokens(queryTokens, targetTokens) {
         break;
       }
 
-      if (
-        !GENERIC_LEGAL_TOKENS.has(qToken) &&
-        qToken.length >= 2 &&
-        tToken.startsWith(qToken)
-      ) {
+      if (!isLegalToken && qToken.length >= 2 && tToken.startsWith(qToken)) {
         if (bestKind !== 'prefix' || tToken.length < targetTokens[bestIndex].length) {
           bestKind = 'prefix';
           bestDist = 0;
@@ -88,11 +99,31 @@ function matchTokens(queryTokens, targetTokens) {
         continue;
       }
 
-      if (maxDist > 0 && bestKind === null && !GENERIC_LEGAL_TOKENS.has(tToken)) {
+      // Skip fuzzy checks once an exact or exact-prefix match exists, or on legal suffixes.
+      if (
+        bestKind === 'exact' ||
+        bestKind === 'prefix' ||
+        GENERIC_LEGAL_TOKENS.has(tToken)
+      ) {
+        continue;
+      }
+
+      if (maxDist > 0) {
         const dist = damerauLevenshtein(qToken, tToken, maxDist);
-        if (dist <= maxDist && dist < bestDist) {
+        if (dist <= maxDist && (dist < bestDist || (dist === bestDist && bestKind === 'fuzzy_prefix'))) {
           bestKind = 'fuzzy';
           bestDist = dist;
+          bestIndex = ti;
+          continue;
+        }
+      }
+
+      if (maxPrefixDist > 0 && tToken.length > qToken.length) {
+        const tPrefix = tToken.slice(0, qToken.length);
+        const prefixDist = damerauLevenshtein(qToken, tPrefix, maxPrefixDist);
+        if (prefixDist <= maxPrefixDist && prefixDist < bestDist) {
+          bestKind = 'fuzzy_prefix';
+          bestDist = prefixDist;
           bestIndex = ti;
         }
       }
@@ -104,7 +135,10 @@ function matchTokens(queryTokens, targetTokens) {
 
     if (bestKind === 'exact') exactCount += 1;
     else if (bestKind === 'prefix') prefixCount += 1;
-    else totalDistance += bestDist;
+    else {
+      totalDistance += bestDist;
+      if (bestKind === 'fuzzy_prefix') fuzzyPrefixCount += 1;
+    }
 
     if (bestIndex > prevMatchedIndex) {
       bonusOrder += 1;
@@ -124,7 +158,13 @@ function matchTokens(queryTokens, targetTokens) {
     exactCount,
     prefixCount,
     totalDistance,
-    adjustment: orderBonus + lengthTightness + exactCount * 4 + prefixCount * 2 - totalDistance * 18,
+    adjustment:
+      orderBonus +
+      lengthTightness +
+      exactCount * 4 +
+      prefixCount * 2 -
+      totalDistance * 18 -
+      fuzzyPrefixCount * 6,
   };
 }
 
