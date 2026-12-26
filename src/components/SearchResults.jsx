@@ -19,7 +19,7 @@ function shouldShowEntityType(company) {
 function PreviousNameLine({ company, matchedPreviousName }) {
   if (matchedPreviousName) {
     return (
-      <p className="mt-1.5 inline-flex max-w-full items-start gap-1.5 rounded-[4px] bg-accent-soft px-2 py-0.5 text-[12.5px] leading-[1.4] text-accent">
+      <p className="mt-1.5 inline-flex max-w-full items-start gap-1.5 rounded-[4px] border border-accent-border bg-accent-soft px-2 py-0.5 text-[12.5px] leading-[1.4] text-accent">
         <History
           size={13}
           strokeWidth={1.9}
@@ -46,55 +46,56 @@ function PreviousNameLine({ company, matchedPreviousName }) {
 
 export default function SearchResults({ results }) {
   return (
-    <section aria-label="Search results">
+    <section aria-label="Search results" className="animate-panel-enter">
       {/* Desktop semantic table (shown at lg / >= 1024px so all 6 columns fit without crowding) */}
-      <div className="hidden overflow-x-auto rounded-[8px] border border-border bg-surface lg:block">
+      <div className="hidden overflow-x-auto rounded-[8px] border border-border bg-surface shadow-[0_1px_3px_rgba(17,17,17,0.04)] lg:block">
         <table className="w-full border-collapse text-left">
-          <thead className="border-b border-border bg-canvas/75">
+          <thead className="border-b border-border bg-[#f4f4f4]">
             <tr>
               <th
                 scope="col"
-                className="min-w-[300px] px-4 py-2.5 text-[12px] font-semibold tracking-[0.02em] text-muted"
+                className="min-w-[310px] px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.03em] text-muted"
               >
                 Company
               </th>
               <th
                 scope="col"
-                className="whitespace-nowrap px-2.5 py-2.5 text-[12px] font-semibold tracking-[0.02em] text-muted"
+                className="whitespace-nowrap px-2.5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.03em] text-muted"
               >
                 CIN
               </th>
               <th
                 scope="col"
-                className="whitespace-nowrap px-2.5 py-2.5 text-[12px] font-semibold tracking-[0.02em] text-muted"
+                className="whitespace-nowrap px-2 py-2.5 text-[11px] font-semibold uppercase tracking-[0.03em] text-muted"
               >
                 State
               </th>
               <th
                 scope="col"
-                className="whitespace-nowrap px-2.5 py-2.5 text-[12px] font-semibold tracking-[0.02em] text-muted"
+                className="whitespace-nowrap px-2 py-2.5 text-[11px] font-semibold uppercase tracking-[0.03em] text-muted"
               >
                 Incorporated
               </th>
               <th
                 scope="col"
-                className="whitespace-nowrap px-2.5 py-2.5 text-right text-[12px] font-semibold tracking-[0.02em] text-muted"
+                className="whitespace-nowrap px-2 py-2.5 text-right text-[11px] font-semibold uppercase tracking-[0.03em] text-muted"
               >
                 Paid-up capital
               </th>
               <th
                 scope="col"
-                className="whitespace-nowrap py-2.5 pr-4 pl-2 text-[12px] font-semibold tracking-[0.02em] text-muted"
+                className="whitespace-nowrap py-2.5 pr-4 pl-2 text-[11px] font-semibold uppercase tracking-[0.03em] text-muted"
               >
                 Status
               </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border-subtle">
-            {results.map(({ company, matchedPreviousName }) => (
+            {results.map(({ company, matchedPreviousName }, index) => (
               <tr
                 key={company.id}
-                className="align-top transition-colors duration-150 hover:bg-canvas/55"
+                style={{ animationDelay: `${Math.min(index, 6) * 12}ms` }}
+                className="animate-row-enter align-top transition-all duration-150 hover:bg-[#fdf6f7] hover:shadow-[inset_3px_0_0_#bd081c]"
               >
                 <td className="max-w-[390px] px-4 py-3">
                   <div className="break-words text-[15px] font-semibold leading-[1.35] text-ink">
@@ -134,10 +135,14 @@ export default function SearchResults({ results }) {
       {/* Tablet & mobile stacked record list (< 1024px) */}
       <ul
         role="list"
-        className="divide-y divide-border-subtle overflow-hidden rounded-[8px] border border-border bg-surface lg:hidden"
+        className="divide-y divide-border-subtle overflow-hidden rounded-[8px] border border-border bg-surface shadow-[0_1px_3px_rgba(17,17,17,0.04)] lg:hidden"
       >
-        {results.map(({ company, matchedPreviousName }) => (
-          <li key={company.id} className="p-3.5 sm:p-4">
+        {results.map(({ company, matchedPreviousName }, index) => (
+          <li
+            key={company.id}
+            style={{ animationDelay: `${Math.min(index, 6) * 12}ms` }}
+            className="animate-row-enter p-3.5 transition-colors duration-150 hover:bg-[#fdf6f7] sm:p-4"
+          >
             <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
               <div className="min-w-[180px] flex-1">
                 <h2 className="break-words text-[15px] font-semibold leading-[1.35] text-ink">

@@ -1,36 +1,83 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #172b3a;
-  --color-accent: #176b68;
-  --color-accent-hover: #125653;
-  --color-accent-soft: #edf4f3;
-  --color-canvas: #f8f9f7;
+  /* Pinterest Cherry palette: Primary #BD081C, Secondary #111111, Neutral #FFFFFF */
+  --color-ink: #111111;
+  --color-accent: #bd081c;
+  --color-accent-hover: #990616;
+  --color-accent-soft: #fceeef;
+  --color-accent-border: #efc7cb;
+  --color-canvas: #f2ecee;
   --color-surface: #ffffff;
-  --color-border: #dfe4e2;
-  --color-border-subtle: #ebefed;
-  --color-muted: #5a6968;
-  --color-active: #216643;
-  --color-active-bg: #eef6f1;
-  --color-active-border: #c9e0d2;
-  --color-caution: #825717;
-  --color-caution-bg: #fbf5e9;
-  --color-caution-border: #e7d3ad;
-  --color-info: #295268;
-  --color-info-bg: #eef3f6;
-  --color-info-border: #c9d8e0;
-  --color-inactive: #7f3535;
-  --color-inactive-bg: #f8eeee;
-  --color-inactive-border: #e5c9c9;
-  --color-unknown: #4a5958;
-  --color-unknown-bg: #f1f4f3;
-  --color-unknown-border: #d5dcda;
-  --color-danger: #942b2b;
-  --color-danger-bg: #fcf2f2;
-  --color-danger-border: #e7c6c6;
+  --color-border: #dfd6d8;
+  --color-border-subtle: #eee9ea;
+  --color-muted: #524d4e;
+
+  /* Semantic status badge colors */
+  --color-active: #1d643d;
+  --color-active-bg: #eef7f1;
+  --color-active-border: #c6e0d0;
+  --color-caution: #855610;
+  --color-caution-bg: #fcf6ea;
+  --color-caution-border: #e8d3ad;
+  --color-info: #2d4252;
+  --color-info-bg: #f1f4f6;
+  --color-info-border: #cfd8df;
+  --color-inactive: #7a1c26;
+  --color-inactive-bg: #faeff0;
+  --color-inactive-border: #e8c7cb;
+  --color-unknown: #4a4a4a;
+  --color-unknown-bg: #f2f2f2;
+  --color-unknown-border: #d8d8d8;
+  --color-danger: #990616;
+  --color-danger-bg: #fceeef;
+  --color-danger-border: #efc7cb;
 
   --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+@keyframes panel-enter {
+  from {
+    opacity: 0.85;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes row-enter {
+  from {
+    transform: translateY(4px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes loading-bar {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+@layer utilities {
+  .animate-panel-enter {
+    animation: panel-enter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-row-enter {
+    animation: row-enter 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-loading-bar {
+    animation: loading-bar 1.2s ease-in-out infinite;
+  }
 }
 
 @layer base {
@@ -46,6 +93,11 @@
     margin: 0;
     min-height: 100svh;
     background-color: var(--color-canvas);
+    background-image:
+      radial-gradient(ellipse 90% 520px at 18% -40px, rgba(189, 8, 28, 0.13), transparent 70%),
+      radial-gradient(ellipse 75% 420px at 92% 10%, rgba(17, 17, 17, 0.06), transparent 68%),
+      linear-gradient(180deg, #f8eff0 0%, #f2ecee 46%, #ece8e9 100%);
+    background-attachment: fixed;
     color: var(--color-ink);
     overflow-x: hidden;
   }
@@ -65,4 +117,9 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* Unlayered so it overrides Tailwind's layered bg-canvas utility without editing App.jsx. */
+#root > div {
+  background-color: transparent;
 }

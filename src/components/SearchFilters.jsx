@@ -35,7 +35,7 @@ export default function SearchFilters({
               value={selectedState}
               onChange={(event) => onStateChange(event.target.value)}
               disabled={disabled}
-              className="h-9 w-full min-w-[152px] cursor-pointer appearance-none rounded-[6px] border border-border bg-surface py-1.5 pr-8 pl-3 text-[13.5px] text-ink transition-colors duration-150 hover:border-ink/30 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 disabled:cursor-not-allowed disabled:opacity-60"
+              className="h-9 w-full min-w-[152px] cursor-pointer appearance-none rounded-[6px] border border-border bg-surface py-1.5 pr-8 pl-3 text-[13.5px] font-medium text-ink shadow-[0_1px_1px_rgba(17,17,17,0.03)] transition-all duration-150 hover:border-ink/35 focus:border-accent focus:outline-none focus:ring-3 focus:ring-accent/15 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <option value="">All states</option>
               {states.map((stateName) => (
@@ -66,7 +66,7 @@ export default function SearchFilters({
               value={selectedStatus}
               onChange={(event) => onStatusChange(event.target.value)}
               disabled={disabled}
-              className="h-9 w-full min-w-[162px] cursor-pointer appearance-none rounded-[6px] border border-border bg-surface py-1.5 pr-8 pl-3 text-[13.5px] text-ink transition-colors duration-150 hover:border-ink/30 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 disabled:cursor-not-allowed disabled:opacity-60"
+              className="h-9 w-full min-w-[162px] cursor-pointer appearance-none rounded-[6px] border border-border bg-surface py-1.5 pr-8 pl-3 text-[13.5px] font-medium text-ink shadow-[0_1px_1px_rgba(17,17,17,0.03)] transition-all duration-150 hover:border-ink/35 focus:border-accent focus:outline-none focus:ring-3 focus:ring-accent/15 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <option value="">All statuses</option>
               {statuses.map((statusName) => (
@@ -98,7 +98,7 @@ export default function SearchFilters({
                 value={hasActiveQuery ? sortMode : sortMode === 'relevance' ? 'name' : sortMode}
                 onChange={(event) => onSortChange(event.target.value)}
                 disabled={disabled}
-                className="h-9 w-full min-w-[152px] cursor-pointer appearance-none rounded-[6px] border border-border bg-surface py-1.5 pr-8 pl-3 text-[13.5px] text-ink transition-colors duration-150 hover:border-ink/30 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 disabled:cursor-not-allowed disabled:opacity-60"
+                className="h-9 w-full min-w-[152px] cursor-pointer appearance-none rounded-[6px] border border-border bg-surface py-1.5 pr-8 pl-3 text-[13.5px] font-medium text-ink shadow-[0_1px_1px_rgba(17,17,17,0.03)] transition-all duration-150 hover:border-ink/35 focus:border-accent focus:outline-none focus:ring-3 focus:ring-accent/15 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {hasActiveQuery && <option value="relevance">Relevance</option>}
                 <option value="name">Name (A–Z)</option>
@@ -120,7 +120,7 @@ export default function SearchFilters({
           <button
             type="button"
             onClick={onClearFilters}
-            className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-[6px] px-2 text-[13px] font-medium text-accent transition-colors duration-150 hover:bg-accent-soft hover:text-accent-hover"
+            className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-[6px] border border-accent-border bg-accent-soft px-2.5 text-[12.5px] font-medium text-accent transition-all duration-150 hover:border-accent/50 hover:bg-accent hover:text-white active:scale-[0.97]"
           >
             <X size={14} strokeWidth={2} aria-hidden="true" />
             Clear filters
